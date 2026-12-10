@@ -36,9 +36,24 @@ chat.reconnect();</code></pre>
   <tr><th>Event</th><th>When, and its detail</th></tr>
   <tr><td><code>uplink-ready</code></td><td>The chat is open. <code>{ id, space }</code>: the visitor's id and the space's name.</td></tr>
   <tr><td><code>uplink-message</code></td><td>A new message from someone else (<code>send</code> hands back the visitor's own). <code>{ message }</code>, a <a href="/docs/sdk/chat/#message">Message</a>.</td></tr>
+  <tr><td><code>uplink-embed</code></td><td>A card in a message, or one of its buttons, was clicked. <code>{ message, embed, index, action, link }</code>: the message, the card, which of its cards, the button (or <code>null</code>) and the link it would open. Cancelable: <code>preventDefault()</code> keeps the link shut (<a href="#cards">Cards</a>).</td></tr>
   <tr><td><code>uplink-error</code></td><td>The chat could not open, or the connection was lost. <code>{ error }</code>, words to show or log.</td></tr>
 </table>
 <p><code>chat.chat</code> is the <a href="/docs/sdk/chat/">SpaceChat</a> the element opened, once it is open, for a page that wants more than the element shows: the roster, threads, who is typing.</p>
+
+<h2 id="cards">Cards</h2>
+<p>Messages with <a href="/docs/sdk/embeds/">cards</a> show them under their words: title, facts, buttons and footer, with the card's colour down its edge. A click fires <code>uplink-embed</code>; where the page doesn't call <code>preventDefault()</code>, the card's or button's link opens in a new tab. An app with the chat inside it takes the click and opens the trade itself:</p>
+<pre><code>chat.addEventListener('uplink-embed', (e) =&gt; {
+  if (e.detail.embed.kind !== 'trade') return;
+  e.preventDefault();
+  openTrade(e.detail.embed.data.trade, e.detail.action?.id);
+});
+
+// The visitor can send one too:
+await chat.send('New position', { embeds: [{ kind: 'trade', title: 'Long BTC-PERP', data: { trade: 42 } }] });
+
+// Your own drawing: a node in the card's place, or null to leave it to the chat. Clicks in it are yours.
+chat.renderEmbed = (embed, message, index) =&gt; (embed.kind === 'trade' ? tradeCard(embed.data) : null);</code></pre>
 
 <h2 id="accounts">Your own accounts</h2>
 <p>A site with its own sign-in can have each person write as the same key wherever they sign in, rather than one key in each browser. Keep a key for each account on your server, and hand it to the element, before or after <code>space</code>:</p>

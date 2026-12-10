@@ -184,6 +184,7 @@ export const sdk = [
       { slug: 'sdk/spaces', icon: 'link', title: 'Spaces and links', summary: 'Make a space, the kinds there are, and the link that lets people in.' },
       { slug: 'sdk/hub', icon: 'globe', title: 'Connecting', summary: 'Sign in to a relay\'s hub, on Uplink\'s relays or your own, and stay connected.' },
       { slug: 'sdk/chat', icon: 'message-square', title: 'Chat', summary: 'Open a space\'s chat: its history, what happens in it, sending, replying, threads, editing and typing.' },
+      { slug: 'sdk/embeds', icon: 'square-arrow-out-up-right', title: 'Cards in messages', summary: 'Put a card under a message, a trade or an order with its facts and buttons, that opens the thing in your app when tapped.' },
       { slug: 'sdk/moderation', icon: 'shield', title: 'Roles and moderation', summary: 'The signed roster: roles, permissions, banning, removing, muting, and read-only newcomers.' },
       { slug: 'sdk/reference', icon: 'languages', title: 'Names in each language', summary: 'Every call and event, side by side in TypeScript, Rust, Go and Dart.' },
     ],
