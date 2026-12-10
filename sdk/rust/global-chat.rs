@@ -28,7 +28,7 @@ async fn main() -> Result<(), uplink_core::Error> {
             ChatEvent::Message(m) if m.text == "!rules" => {
                 chat.send_with("Be kind. No spam.", Some(&m.id), None).await?;
             }
-            ChatEvent::Closed => break,
+            ChatEvent::Closed { .. } => break,
             _ => {}
         }
     }

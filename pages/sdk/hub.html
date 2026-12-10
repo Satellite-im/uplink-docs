@@ -14,6 +14,7 @@
 <p>A connection can drop: a network change, a relay restarting. When it does, the chat says so (its <code>closed</code> event) and the hub is done. Connect again and open the chat again: it is handed what was said meanwhile.</p>
 <sdk-code file="hub" region="stay"/>
 <p>Wait a little longer each time it fails, as here, so a relay that is down isn't asked again and again. <code>uplink keep</code> does exactly this.</p>
+<p>The closed event carries the code the relay closed with, where it gave one. <code>4409</code> means a newer connection took this one's place: the same key connected again under the same device name, or from a ninth device. Connecting again would only push that one out in turn, so stop, or connect under another device name.</p>
 
 <h2 id="close">Close</h2>
 <sdk-code file="hub" region="close"/>

@@ -37,7 +37,7 @@ async fn stay(url: &str, keys: &Keys, space: &Space, name: &str) {
                     wait = Duration::from_secs(1);
                     let mut events = chat.events();
                     while let Ok(e) = events.recv().await {
-                        if matches!(e, ChatEvent::Closed) {
+                        if matches!(e, ChatEvent::Closed { .. }) {
                             break;
                         }
                     }

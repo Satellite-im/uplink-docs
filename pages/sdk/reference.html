@@ -32,9 +32,12 @@
 <table class="names">
   <tr><th></th><th>TypeScript</th><th>Rust</th><th>Go</th><th>Dart</th></tr>
   <tr><td>Open</td><td><code>await SpaceChat.open(hub, space, name)</code></td><td><code>SpaceChat::open(&amp;hub, space, name).await?</code></td><td><code>uplink.OpenChat(ctx, hub, space, name)</code></td><td><code>await SpaceChat.open(hub, space, name)</code></td></tr>
+  <tr><td>Open with a roster held from before</td><td><code>SpaceChat.open(hub, space, name, { roster })</code></td><td><code>SpaceChat::open_with_roster(&amp;hub, space, name, Some(roster)).await?</code></td><td><code>uplink.OpenChat(ctx, hub, space, name, uplink.WithRoster(r))</code></td><td><code>SpaceChat.open(hub, space, name, roster: r)</code></td></tr>
   <tr><td>Listen</td><td><code>const stop = chat.on((e) =&gt; …)</code></td><td><code>let mut rx = chat.events()</code></td><td><code>off := chat.On(func(e uplink.ChatEvent) {…})</code></td><td><code>chat.events.listen((e) {…})</code></td></tr>
   <tr><td>What is held</td><td><code>chat.messages</code></td><td><code>chat.messages()</code></td><td><code>chat.Messages()</code></td><td><code>chat.messages</code></td></tr>
   <tr><td>Who is there</td><td><code>chat.people</code></td><td><code>chat.people()</code></td><td><code>chat.People()</code></td><td><code>chat.people</code></td></tr>
+  <tr><td>Your name in it</td><td><code>chat.name</code></td><td><code>chat.name()</code></td><td><code>chat.Name()</code></td><td><code>chat.name</code></td></tr>
+  <tr><td>Change it</td><td><code>chat.rename(name)</code></td><td><code>chat.rename(name)</code></td><td><code>chat.Rename(name)</code></td><td><code>chat.rename(name)</code></td></tr>
   <tr><td>Send</td><td><code>await chat.send(text)</code></td><td><code>chat.send(text).await?</code></td><td><code>chat.Send(text)</code></td><td><code>await chat.send(text)</code></td></tr>
   <tr><td>Reply, thread</td><td><code>chat.send(text, { replyTo, thread })</code></td><td><code>chat.send_with(text, reply_to, thread)</code></td><td><code>chat.SendWith(text, uplink.SendOptions{ReplyTo, Thread})</code></td><td><code>chat.send(text, replyTo:, thread:)</code></td></tr>
   <tr><td>Edit</td><td><code>chat.edit(id, text)</code></td><td><code>chat.edit(id, text)?</code></td><td><code>chat.Edit(id, text)</code></td><td><code>chat.edit(id, text)</code></td></tr>
@@ -53,7 +56,7 @@
   <tr><td>Typing</td><td><code>{ type: 'typing', id, on }</code></td><td><code>ChatEvent::Typing { id, on }</code></td><td><code>uplink.TypingEvent{ID, On}</code></td><td><code>TypingEvent(id, on)</code></td></tr>
   <tr><td>A newer roster</td><td><code>{ type: 'roster', roster }</code></td><td><code>ChatEvent::Roster(roster)</code></td><td><code>uplink.RosterEvent{Roster}</code></td><td><code>RosterEvent(roster)</code></td></tr>
   <tr><td>You were put out</td><td><code>{ type: 'removed', banned }</code></td><td><code>ChatEvent::Removed { banned }</code></td><td><code>uplink.RemovedEvent{Banned}</code></td><td><code>RemovedEvent(banned)</code></td></tr>
-  <tr><td>The connection closed</td><td><code>{ type: 'closed' }</code></td><td><code>ChatEvent::Closed</code></td><td><code>uplink.ClosedEvent{}</code></td><td><code>ChatClosed()</code></td></tr>
+  <tr><td>The connection closed</td><td><code>{ type: 'closed', code }</code></td><td><code>ChatEvent::Closed { code }</code></td><td><code>uplink.ClosedEvent{Code}</code></td><td><code>ChatClosed(code)</code></td></tr>
 </table>
 <h2 id="moderation">Roles and moderation</h2>
 <table class="names">

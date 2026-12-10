@@ -172,6 +172,8 @@ export const sdk = [
       { slug: 'sdk', icon: 'package', title: 'Uplink SDK', head: 'Uplink SDK', summary: 'Put Uplink\'s sealed chat in your own platform: a global chat, a bot, a moderation tool, from TypeScript, Rust, Go or Dart.' },
       { slug: 'sdk/install', icon: 'download', title: 'Install', summary: 'Add the library for your language to a project, or install the command line.' },
       { slug: 'sdk/global-chat', icon: 'message-circle', title: 'A global chat for your platform', summary: 'One space everyone on your platform shares: make it once, keep its key, run a bot and a keeper beside it.' },
+      { slug: 'sdk/web', icon: 'app-window', title: 'Chat on a web page', summary: 'One tag puts a space\'s chat on any page, as a global chat or a live chat beside a stream, with no build step.' },
+      { slug: 'sdk/dashboard', icon: 'layout-grid', title: 'The dashboard', summary: 'A web page to make a space, put it on your site and run it: who may write, roles, bans. Your key stays in the tab.' },
       { slug: 'sdk/cli', icon: 'terminal', title: 'The command line', summary: 'uplink: make a space, read and send, and moderate it from a shell or a script.' },
     ],
   },
@@ -189,7 +191,7 @@ export const sdk = [
   {
     title: 'Coming',
     pages: [
-      { slug: 'sdk/roadmap', icon: 'rocket', title: 'What comes next', summary: 'What the SDK does not do yet: a circle\'s spaces, drop-in chat for the web, an admin dashboard, UI kits.', soon: true },
+      { slug: 'sdk/roadmap', icon: 'rocket', title: 'What comes next', summary: 'What the SDK does not do yet: a circle\'s spaces, UI kits, calls, files and direct messages.', soon: true },
     ],
   },
 ];

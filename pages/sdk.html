@@ -15,10 +15,11 @@
   <li><b>Chat:</b> what the relay kept, new messages as they come, sending, replies, threads, editing, deleting, typing, and who is there.</li>
   <li><b>Roles and moderation:</b> the space's roster, signed by its owner: roles and their permissions, moderators and admins, banning, removing, muting someone in calls, deleting anyone's message, and newcomers who can only read.</li>
   <li><b>Connecting:</b> to Uplink's relays or one of your own, signed in with your key.</li>
+  <li><b>On a web page:</b> a space's chat in one tag, and a dashboard where its owner and admins run it (<a href="/docs/sdk/web/">Chat on a web page</a>, <a href="/docs/sdk/dashboard/">The dashboard</a>).</li>
 </ul>
 <p>Not yet: calls themselves, files, direct messages, and a circle's spaces as one. <a href="/docs/sdk/roadmap/">What comes next</a> lists them.</p>
 
-<h2 id="libraries">Four libraries and a command line</h2>
+<h2 id="libraries">Four libraries, a command line and a tag</h2>
 <table>
   <tr><th>Language</th><th>Library</th><th>Runs in</th></tr>
   <tr><td>TypeScript, JavaScript</td><td><code>@satellite-im/uplink-sdk</code></td><td>Browsers, Node 22 and later, Deno and Bun.</td></tr>
@@ -26,6 +27,7 @@
   <tr><td>Go</td><td><code>github.com/UplinkMessenger/uplink-sdk/go</code></td><td>Go 1.26 and later.</td></tr>
   <tr><td>Dart</td><td><code>uplink_sdk</code></td><td>Dart 3.5 and later, and Flutter on every platform, the web too.</td></tr>
   <tr><td>A shell</td><td><code>uplink</code></td><td>A command line on the Rust library: <a href="/docs/sdk/cli/">The command line</a>.</td></tr>
+  <tr><td>A web page</td><td><code>&lt;uplink-chat&gt;</code></td><td>Any page, from one script tag, on the TypeScript library: <a href="/docs/sdk/web/">Chat on a web page</a>.</td></tr>
 </table>
 <p>Each library is written for its own language rather than wrapped around another, and all of them are tested against the same vectors and against the Rust library on a live relay, so a message written by one reads the same in the others and in the app.</p>
 
@@ -39,6 +41,9 @@
 <div class="cards">
   <a href="/docs/sdk/install/"><svg class="i"><use href="/docs/icons.svg#download"/></svg><b>Install</b><small>Add the library for your language, or the command line.</small></a>
   <a href="/docs/sdk/global-chat/"><svg class="i"><use href="/docs/icons.svg#message-circle"/></svg><b>A global chat for your platform</b><small>One space for everyone, with a bot and moderators.</small></a>
+  <a href="/docs/sdk/web/"><svg class="i"><use href="/docs/icons.svg#app-window"/></svg><b>Chat on a web page</b><small>One tag puts the chat on a page.</small></a>
+  <a href="/docs/sdk/dashboard/"><svg class="i"><use href="/docs/icons.svg#layout-grid"/></svg><b>The dashboard</b><small>Make a space and run it from a browser.</small></a>
+  <a href="/docs/sdk/cli/"><svg class="i"><use href="/docs/icons.svg#terminal"/></svg><b>The command line</b><small>A space and its chat from a shell.</small></a>
   <a href="/docs/sdk/keys/"><svg class="i"><use href="/docs/icons.svg#key-round"/></svg><b>Keys</b><small>Make one, keep it, load it.</small></a>
   <a href="/docs/sdk/spaces/"><svg class="i"><use href="/docs/icons.svg#link"/></svg><b>Spaces and links</b><small>Make a space and share its link.</small></a>
   <a href="/docs/sdk/chat/"><svg class="i"><use href="/docs/icons.svg#message-square"/></svg><b>Chat</b><small>History, events, sending and replies.</small></a>

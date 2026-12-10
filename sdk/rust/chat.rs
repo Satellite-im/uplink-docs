@@ -27,7 +27,7 @@ async fn main() -> Result<(), uplink_core::Error> {
                 ChatEvent::Hello(p) => println!("{} is here", p.name),
                 ChatEvent::Left { id } => println!("{id} left"),
                 ChatEvent::Removed { banned } => println!("{}", if banned { "banned" } else { "removed" }),
-                ChatEvent::Closed => println!("the connection closed"),
+                ChatEvent::Closed { .. } => println!("the connection closed"),
                 _ => {}
             }
         }
