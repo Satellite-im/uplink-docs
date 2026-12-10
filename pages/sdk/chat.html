@@ -41,7 +41,7 @@
 
 <h2 id="send">Send, reply and thread</h2>
 <sdk-code file="chat" region="send"/>
-<p>Sending answers the message as sent, with its id. Cards go under a message the same way (<a href="/docs/sdk/embeds/">Cards in messages</a>). A reply shows the message it answers above it, in the app as here; a thread's messages hang from their first. Your role must have <code>chat</code> (<a href="/docs/sdk/moderation/">Roles and moderation</a>); without it, sending fails.</p>
+<p>Sending answers the message as sent, with its id. Cards go under a message the same way (<a href="/docs/sdk/embeds/">Cards in messages</a>). A reply shows the message it answers above it, in the app as here; a thread's messages hang from their first. Your role must have <code>chat</code> (<a href="/docs/sdk/moderation/">Roles and moderation</a>), or in a thread <code>comment</code> (<a href="/docs/sdk/moderation/#feed">a feed</a>); without it, sending fails.</p>
 
 <h2 id="edit">Edit and delete</h2>
 <sdk-code file="chat" region="edit"/>
