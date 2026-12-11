@@ -17,6 +17,7 @@ th, td { border: 1px solid #aaa; padding: .3em .45em; vertical-align: top; text-
 th { font-weight: 700; background: #eee; }
 .figure { text-align: center; margin: 1.3em 0 1.5em; page-break-inside: avoid; }
 .figure img { width: 78%; max-width: 26em; max-height: 85vh; }
+.figure.diagram img { width: 100%; max-width: 100%; max-height: none; }
 .caption { font-size: .82em; color: #555; margin: .5em 1em 0; text-align: center; }
 hr { border: 0; border-top: 1px solid #bbb; margin: 1.5em 25%; }
 .part { text-align: center; margin-top: 25%; }
