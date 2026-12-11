@@ -34,3 +34,11 @@ a { color: inherit; }
 .coverpage { margin: 0; padding: 0; }
 .coverart { text-align: center; margin: 0; padding: 0; height: 100%; }
 .coverart img { height: 100%; max-width: 100%; }
+pre.code { font-family: monospace; font-size: .78em; line-height: 1.4; white-space: pre-wrap; margin: .8em 0; padding: .5em .6em; border: 1px solid #999; }
+pre.code code { font-size: 1em; }
+.note.tip { border-left-color: #1f9c6a; }
+.note.key { border-left-color: #000; border-left-width: 4px; }
+.note.arch { border-left-color: #1f6fb2; }
+.note.why { border-left-color: #7c5cd6; }
+sup.fn { font-size: .7em; }
+.footnotes { margin-top: 2em; border-top: 1px solid #999; font-size: .85em; }

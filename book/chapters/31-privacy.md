@@ -250,7 +250,7 @@ You can leave the moving page. It carries on, retries every two minutes if somet
 - **Paired computers** are forgotten; pair them again.
 - **My files** are copied to your new keys. Files spaces outside circles aren't moved yet.
 - **The old secrets** are deleted from this device last, once everything else is done.
-- **Stardust** stays with you, but withdrawals are frozen for 72 hours after a move, in case the move was the thief's.
+- **Stardust** stays with you, in your wallet.
 
 ### If it wasn't you
 
