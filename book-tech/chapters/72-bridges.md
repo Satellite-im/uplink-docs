@@ -1,6 +1,6 @@
 # 26. Bridges to other chat networks
 
-Uplink can show a person's other chats in the same list as their texts and their Uplink conversations: Signal, WhatsApp, Telegram, Matrix, Messenger, Instagram, Discord, X, Slack, Google Messages, Microsoft Teams and Google Chat. None of them goes through Uplink's relays. Each is reached from the device itself, either by a client built into the app or by a small helper program that runs beside it. This chapter describes those helpers, where their sessions and keys live, what stays end-to-end encrypted and what never was, how Slack workspaces and Discord servers become places on the rail, and the one bridge that does run on a server: Discord voice.
+Uplink can show a person's other chats in the same list as their texts and their Uplink conversations: Signal, WhatsApp, Telegram, Matrix, Messenger, Instagram, Discord, X, Slack, Google Messages, Microsoft Teams and Google Chat. None of them goes through Uplink's relays. Each is reached from the device itself, either by a client built into the app or by a small helper program that runs beside it. This chapter describes those helpers, where their sessions and keys live, what stays end-to-end encrypted and what never was, and how Slack workspaces and Discord servers become places on the rail.
 
 ## The shape
 
@@ -166,59 +166,11 @@ A few details:
 - **Threads stay threads.** A Slack thread's replies are kept off the channel under an "N replies" line, and a reply from Uplink goes into Slack's own thread, so people there see it where they expect it.
 - **Mutes follow the service.** A Discord server muted in Discord is muted in Uplink: its chats count nothing on the rail and make no notification.
 - **One sign-in, chosen servers.** One Discord sign-in covers every server the account is in; the person picks which ones to sync.
-- **No voice here.** A Discord server's voice channels aren't part of the workspace view. The voice bridge below is a separate thing.
+- **No voice.** A Discord server's voice channels aren't part of the workspace view, and Uplink has no other way into Discord voice.
 
 > **Not yet.** The Slack and Discord helpers, and the workspace views on top of them, were written from the client libraries' source and tested against stand-ins for Slack and Discord that answer as the libraries expect. They have not yet been run against a real Slack workspace or Discord account. The same is true of the Messenger, Instagram and X helpers. The first real sign-in on each is its test.
 
-## The Discord voice bridge
-
-Discord voice is the one bridge that runs on a server, because it has to be a participant in two calls at once. It is a separate program from the Discord helper above: a Discord bot that shows a linked server's voice channels in Uplink as spaces, and, when an Uplink user presses one, joins both that Discord voice channel and a matching Uplink space, carrying sound and the channel's text chat both ways.
-
-```
-  Discord voice channel                 Uplink space (a room on the relay)
-  Discord people  <--DAVE-->  +----------------+  <--WebRTC-->  Uplink people
-                              |  the bot       |
-  text in voice  <--webhook-- |  decode, mix,  | --sealed-->  the space's chat
-                              |  re-encode     |
-                              +----------------+
-                       one Node program: one connection to Discord,
-                       one to a relay's hub, a small HTTP service
-```
-
-It is one Node program, running on a server of Uplink's beside a relay: one connection to Discord's gateway, one to the relay's hub, and a small HTTP service the app asks over the web.
-
-### Linking a server
-
-1. Someone with Manage Server adds the bot and types the bot's link command in the server. The bot answers only them with a six-character code that works once, for 10 minutes.
-2. The person types the code in Uplink. The app sends it to the bot's service and gets back a token for that server.
-3. The app asks with that token for the server's voice channels and who is in each, whenever it needs them.
-4. The unlink command, also for Manage Server, revokes every token for the server.
-
-The bot keeps only each token's SHA-256, and codes only in memory; claiming is rate limited (ten tries a minute from one address) so codes can't be guessed. The token itself is kept on the person's device.
-
-### Bridging a channel
-
-When an Uplink user presses a voice channel, the bot joins the Discord channel and an Uplink space made from a 32-byte random seed it creates for that channel the first time it's asked for. The seed is never derived from public ids, so only an app holding a link to that server can reach the space.[^5]
-
-- **In the Uplink space**, the bot is one member speaking the app's own call protocol over WebRTC, and announces, sealed in the call's room, who is in the Discord channel.
-- **Sound**: Uplink members' audio is mixed into one stream for Discord, sent only while someone is talking; each Discord speaker is mixed for each Uplink member with that member's own voice taken out. Everything is 48 kHz stereo in 20 ms frames.
-- **Chat**: Discord messages come into the space under their author's name; Uplink messages go to Discord through a webhook under the sender's name, with all mentions disabled.
-- **Leaving**: when no Uplink member has been in the call for 30 seconds, the bot leaves both.
-
-A bot can be in one voice channel per server, so one server bridges one channel at a time; an idle bridge gives way.
-
-### What the bridge can hear
-
-> **Careful.** A bridged space is **not end-to-end encrypted on the Uplink side**. The bot holds the space's key, and hears, mixes and re-encodes everything said in it, because it must in order to carry it to Discord. Discord's side is encrypted with DAVE, Discord's end-to-end voice encryption, between Discord's clients and the bot, and the bot decrypts that too, for the same reason. The relay still sees only sealed packets.
-
-What limits the exposure:
-
-- The bot never records. Sound passes through memory 20 ms at a time.
-- It keeps the space's last 300 chat messages in memory, never on disk, so it can answer a newcomer's history request like any member.
-- Its stored state (its own key, each channel's seed, each webhook) is in a file readable only by the service's user. Anyone who could read that file could join every bridged space, which is why it is kept that way.
-- Its logs hold outcomes, ids and counts, never a token, a code, a seed, a key, a message or a name.
-
-> **Note.** Linking a server's voice channels uses Uplink's bot, which Discord allows. Bringing a person's own Discord direct messages and servers into Uplink uses their account's session, which Discord does not. They are separate features, with separate risks.
+> **Why it's built this way.** Uplink once had a separate Discord bot, run on a server beside a relay, that showed a server's voice channels as spaces and carried sound and chat between a Discord voice channel and an Uplink space. It was retired on 2026-12-10 in favour of relying on the Discord helper above for everything. So Discord is reached one way only, from the person's own device with their own sign-in, with no Uplink server in the middle and no voice.
 
 ## In short
 
@@ -226,10 +178,9 @@ What limits the exposure:
 - Helpers are separate processes built on the mautrix projects' client libraries, which keeps their AGPL code apart from the MIT app and a misbehaving helper contained. A Mac and an Android phone carry them all; Windows carries only Google Messages, and Linux none yet.
 - Sessions and device keys stay in the helper's folder on the device, readable only by the person's user; browser-session sign-ins can follow the account to its other devices, sealed so the relay can't read them.
 - Where a network is end-to-end encrypted, the helper is a device with its own keys, and the far end of that encryption is now the person's device; where it isn't, the network could always read it.
-- Slack workspaces and Discord servers open as circles on the rail, but those helpers haven't yet met a real account. The Discord voice bridge is a server-side bot, and a bridged space is not end-to-end encrypted on the Uplink side.
+- Slack workspaces and Discord servers open as circles on the rail, but those helpers haven't yet met a real account. There is no Discord voice: the server-side voice bot was retired.
 
 [^1]: Telegram needs Uplink's own API id from Telegram, one per developer, passed in at build time; a build without it says Telegram isn't in it. Teams and Google Chat ask for new messages on a timer, since neither offers the app a push.
 [^2]: Each helper folder carries its own licence and the address where its source is published. The app has been MIT since December 2026; most of the bridges are AGPL because the libraries they're built on are. The public repositories are under github.com/UplinkMessenger.
 [^3]: The shared protocol, and each helper's particulars and "Not yet" list, are documented beside the helpers in the bridges' repository.
 [^4]: Messenger's helper loads the site afresh with the cookies at each start, as opening messenger.com does, and again every 20 hours, then holds one live connection (and a second for encrypted chats).
-[^5]: The bot's state is kept with file mode 0600 in a 0700 folder. It reaches the apps over WebRTC with STUN and has no TURN server, so an app behind a symmetric NAT may not connect without a fixed port range opened in the server's firewall. Its limits are 400 MB of memory and one processor.

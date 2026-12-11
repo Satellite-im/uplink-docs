@@ -54,7 +54,7 @@ export const sections = [
       { slug: 'quick-actions', icon: 'calendar-plus', title: 'Quick actions', summary: 'Dates, addresses, tracking numbers and phone numbers become buttons.' },
       { slug: 'replies', icon: 'reply', title: 'Replies', summary: 'Suggested replies, and reminders to follow up.' },
       { slug: 'cleaner', icon: 'brush-cleaning', title: 'Cleaner', summary: 'Delete conversations in bulk by kind.' },
-      { slug: 'discord', icon: 'bot', title: 'Discord servers', summary: 'Link a Discord server, see who is in its voice channels, and talk in them from Uplink.' },
+      { slug: 'discord', icon: 'message-circle', title: 'Discord', summary: 'Your Discord direct messages, and your servers as workspaces on the rail, through the Discord plugin.' },
       { slug: 'human-check', icon: 'user-check', title: 'Human check', summary: 'First messages from strangers held until they answer a question.' },
       { slug: 'game-activity', icon: 'gamepad-2', title: 'Game activity', summary: 'The game you\'re playing beside your name, on a Mac or a PC.' },
       { slug: 'music-activity', icon: 'music', title: 'Music activity', summary: 'The song you\'re playing beside your name, with its progress.' },

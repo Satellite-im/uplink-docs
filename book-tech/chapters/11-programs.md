@@ -21,23 +21,22 @@ Uplink looks like one app, and for the person using it, it is one. Underneath, i
                                 |
              WebSocket hub      |   HTTPS
        <------------------------+------------------------->
- +-------------+     +----------------------+     +--------------------+
- | Browser     |     |      The relay       |     | Discord bot        |
- | extension   |---->|  hub . rooms . files |<----| voice bridge       |
- | (sign-ins)  |     |  accounts . names    |     | (Node)             |
- +-------------+     +----------------------+     +--------------------+
+ +-------------+     +----------------------+
+ | Browser     |     |      The relay       |
+ | extension   |---->|  hub . rooms . files |
+ | (sign-ins)  |     |  accounts . names    |
+ +-------------+     +----------------------+
 ```
 
 | Program | Language | What it does |
 |---|---|---|
-| The app | Dart, on Flutter | Every screen and feature, the network layer, the account, the cryptography of messages |
+| The app | Dart, on Flutter | Every screen and feature, the network layer, the account, and the cryptography of messages (a part of its own, built into the app) |
 | The relay | Dart, with nothing beyond Dart's own library | The hub devices sign in to; keeps sealed packets for devices that are away; rooms for circles and calls; account backups; usernames as hashes |
 | The network core | Rust | The Direct route (built on iroh: QUIC with hole punching), Tor (Arti), ML-KEM-768 arithmetic, the VPN's WireGuard tunnel |
 | The voice library | C | Noise suppression (RNNoise, or DeepFilterNet where built with it), gain up to 200% with a soft limiter, the voice changer's effects |
 | Platform halves | Kotlin, Swift, C++ | What only a platform can do: Android's texts and notifications, the Mac's Keychain and recorder, Windows' audio |
 | The bridges | Go | One helper program per outside chat network: Signal, WhatsApp, Matrix, Messenger, Instagram, LinkedIn, Slack, Discord, X, Google Messages |
 | The browser extension | TypeScript | Captures sign-ins to outside networks in your browser and syncs them, sealed, to your devices |
-| The Discord bot | Node | Shows a linked Discord server's voice channels as spaces and can bridge one into Uplink, sound and text both ways |
 
 > **Architecture.** Only two boundaries matter for security: the app's own process (where keys live and things are sealed) and the network (where only sealed bytes travel). Every other program is either inside the first, like the Rust core and the voice library, which are libraries loaded into the app, or outside the second, like the relay, which never holds a key that opens a message.
 
@@ -55,8 +54,6 @@ The voice library sits inside WebRTC's own capture pipeline. It is handed the mi
 
 The bridges are separate programs the app starts beside itself on a computer, one per network, each speaking JSON lines over its standard input and output. That keeps each network's protocol, and its dependencies and licence, out of the app. Most of the bridges are built on the mautrix family of bridges, which is why that repository is under the AGPL while the rest of Uplink is MIT.[^2]
 
-> **Note.** The Discord bot is not a bridge in that sense. It is a server-side program run beside a relay, holding one connection to Discord and one to the relay's hub, and it answers the app over HTTP on its own machine. Its job is voice: putting a Discord voice channel and an Uplink space in the same room.
-
 ### The relay
 
 The relay is the one program people don't run on their own device (though they can: anyone may host one, and a computer can host one from inside the app). It is also written in Dart, deliberately with nothing beyond the language's standard library, so it is small to audit and easy to deploy. Its hub is a WebSocket that devices sign into with their key; around it sit plain HTTPS routes for files, invites, the marketplace and the rest. Part Four is about the relay in full.
@@ -67,9 +64,25 @@ The extension exists because some networks can only be reached with a browser's 
 
 ## Where the code lives
 
-Uplink is one main repository, with eight of its parts split out as public repositories of their own and included in the main one: the UI kit (Glacier), the icon sets, the relay, the Rust core, the voice library, the bridges, the extension, the Discord bridge, and the documentation with the books. Each part is developed in its own repository; the main one pins a commit of each.[^4]
+Uplink is one main repository, with thirteen of its parts split out as public repositories of their own and included in the main one. Each part is developed in its own repository; the main one pins a commit of each.[^4]
 
-> **Not yet.** Some parts are designed to be split but are still inside the app: the message cryptography, the local-network and LoRa routes, the voice and video helpers, and the plugin kit. Each has one or two ties to the rest of the app to be cut first.
+| Part | What it holds |
+|---|---|
+| The UI kit (Glacier) | The components every screen is drawn with |
+| The icon sets | Every icon the app draws |
+| Notes | The Markdown editor and the line-by-line merge behind the Notes page |
+| The message cryptography | Sealing, forward secrecy, hybrid ML-KEM-768 + P-256, AES-GCM, file sealing, packets and the account's keys, in plain Dart |
+| The offline routes | The carrier interface every route meets, and the routes that need no internet: the local network, and LoRa through Meshtastic |
+| The voice and video engine | Calls' WebRTC, the microphone's processing settings, a shared screen's sound, the leveller's arithmetic, and what a call's recording is made of |
+| The plugin kit | The plugin format, reading and checking a plugin file, its phrase language, and the review signature |
+| The relay | The server program |
+| The Rust core | Direct, Tor, ML-KEM arithmetic, the VPN tunnel |
+| The C voice library | Noise suppression, gain, the voice changer's effects |
+| The bridges | The Go helpers for outside networks |
+| The browser extension | Sign-ins carried, sealed, from the browser |
+| The documentation | These docs and both books |
+
+> **Architecture.** What the main repository keeps is the app itself: the screens and the calls object behind them, the features (friends, groups, circles and spaces, the wallet, plugins as the app runs them, the outside networks), the switchboard with the relay's hub route, Direct and SMS, identity and storage, and the platform halves. Each split part was cut free of the app before it moved, so the app depends on it and not the other way round.
 
 ## Inside the app: the layers
 
@@ -140,7 +153,7 @@ Then the network is set up, the routes start, and the screens draw.
 
 ## In short
 
-- Uplink is one Dart/Flutter app on six platforms, plus a Rust network core, a C voice library, Go bridges, a browser extension, a Discord bot and a Dart relay.
+- Uplink is one Dart/Flutter app on six platforms, plus a Rust network core, a C voice library, Go bridges, a browser extension and a Dart relay.
 - The Rust core and voice library are libraries inside the app; the bridges are helper processes beside it; the relay is a separate server that never holds a key to a message.
 - All rules live in Dart. Native code moves bytes and does arithmetic, which keeps the trusted native surface small.
 - Every screen asks one object, and which answerer stands behind it (Android, the device alone, a paired phone) is what makes the platforms differ.
@@ -149,4 +162,4 @@ Then the network is set up, the routes start, and the screens draw.
 [^1]: The core's own README lists what it never does: no address lookups, no DHT, no talking to servers the app did not name. The Direct route itself is covered in Part Three.
 [^2]: All of Uplink's repositories have been MIT-licensed since 2026-12-10, except most of the bridges repository, which is AGPL because it is built on mautrix.
 [^3]: By default the extension holds its keys only in the browser's session storage, gone when the browser closes; "Stay signed in" keeps them on disk in the extension's own area. It never keeps your password.
-[^4]: The public repositories are under github.com/UplinkMessenger (formerly Satellite-im). The split happened on 2026-12-05.
+[^4]: The public repositories are under github.com/UplinkMessenger (formerly Satellite-im). The first parts were split out on 2026-12-05; the cryptography, the offline routes, the plugin kit and the voice engine followed on 2026-12-10. The Discord voice bot, which once had a repository here too, was retired the same day.
